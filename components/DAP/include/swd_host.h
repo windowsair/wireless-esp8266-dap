@@ -46,6 +46,7 @@ typedef enum {
     FLASHALGO_RETURN_POINTER
 } flash_algo_return_t;
 
+void swdhost_dap_state_reset(void);
 uint8_t swd_init(void);
 uint8_t swd_off(void);
 uint8_t swd_init_debug(void);

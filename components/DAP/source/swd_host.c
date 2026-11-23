@@ -62,8 +62,15 @@ typedef struct {
 
 static SWD_CONNECT_TYPE reset_connect = CONNECT_NORMAL;
 
-static DAP_STATE dap_state;
+static DAP_STATE dap_state = { 0xffffffff, 0xffffffff };
 static uint32_t  soft_reset = SYSRESETREQ;
+
+void swdhost_dap_state_reset()
+{
+    dap_state.csw = 0xffffffff;
+    dap_state.select = 0xffffffff;
+}
+
 uint32_t target_get_apsel()
 {
 	/* not support */
