@@ -28,6 +28,9 @@
 #include "components/DAP/include/target_family.h"
 #include "components/DAP/include/swd_host.h"
 
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
 // Default NVIC and Core debug base addresses
 // TODO: Read these addresses from ROM.
 #define NVIC_Addr    (0xe000e000)
@@ -699,6 +702,8 @@ static uint8_t swd_wait_until_halted(void)
         if (val & S_HALT) {
             return 1;
         }
+
+        taskYIELD();
     }
 
     return 0;
