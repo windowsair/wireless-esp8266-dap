@@ -389,10 +389,13 @@ void send_stage2_submit_data_fast(usbip_stage2_header *req_header, const void *c
     memset(&(req_header->u.ret_submit), 0, sizeof(usbip_stage2_header_ret_submit));
     req_header->u.ret_submit.data_length = htonl(data_length);
 
-    // payload
-    if (data)
-        memcpy(&send_buf[sizeof(usbip_stage2_header)], data, data_length);
-    usbip_network_send(kSock, send_buf, sizeof(usbip_stage2_header) + data_length, 0);
+    // An OUT completion reports a byte count without carrying reply data.
+    size_t send_length = sizeof(usbip_stage2_header);
+    if (data) {
+        memcpy(&send_buf[send_length], data, data_length);
+        send_length += data_length;
+    }
+    usbip_network_send(kSock, send_buf, send_length, 0);
 }
 
 

@@ -111,7 +111,9 @@ void handle_dap_data_request(usbip_stage2_header *header, uint32_t length)
     // Point to the beginning of the URB packet
 
 #if (USE_WINUSB == 1)
-    send_stage2_submit_data_fast(header, NULL, 0);
+    // The USB/IP receive loop reads the entire OUT payload before dispatch.
+    int32_t actual_length = (int32_t)ntohl(header->u.cmd_submit.data_length);
+    send_stage2_submit_data_fast(header, NULL, actual_length);
 
     // always send constant size buf -> cuz we don't care about the IN packet size
     // and to unify the style, we set aside the length of the section
