@@ -189,9 +189,11 @@ int el_dap_work(uint8_t *base, size_t len)
                 if (payload_len > EL_VENDOR_MAX_FRAME_SIZE - 4)
                     return -1;
 
-                ret = recv_all(kSock, base + 4, payload_len, 0);
-                if (ret <= 0)
-                    return ret;
+                if (payload_len > 0) {
+                    ret = recv_all(kSock, base + 4, payload_len, 0);
+                    if (ret <= 0)
+                        return ret;
+                }
                 el_dap_data_process(base, 4 + payload_len);
             } while (k_el_context.is_async);
         }
