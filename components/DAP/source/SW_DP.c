@@ -82,14 +82,16 @@
   if (unlikely(need_delay)) { PIN_DELAY(); } \
   else { PIN_DELAY_FAST(); }                 \
   PIN_SWCLK_SET();                           \
-  if (unlikely(need_delay)) { PIN_DELAY(); }
+  if (unlikely(need_delay)) { PIN_DELAY(); } \
+  else { PIN_DELAY_FAST(); }
 
 #define SW_WRITE_BIT(bit)                    \
   PIN_SWDIO_OUT(bit);                        \
   PIN_SWCLK_CLR();                           \
   if (unlikely(need_delay)) { PIN_DELAY(); } \
   PIN_SWCLK_SET();                           \
-  if (unlikely(need_delay)) { PIN_DELAY(); }
+  if (unlikely(need_delay)) { PIN_DELAY(); } \
+  else { PIN_DELAY_FAST(); }
 
 #define SW_READ_BIT(bit)                     \
   PIN_SWCLK_CLR();                           \
@@ -97,7 +99,8 @@
   else { PIN_DELAY_FAST(); }                 \
   bit = PIN_SWDIO_IN();                      \
   PIN_SWCLK_SET();                           \
-  if (unlikely(need_delay)) { PIN_DELAY(); }
+  if (unlikely(need_delay)) { PIN_DELAY(); } \
+  else { PIN_DELAY_FAST(); }
 
 uint8_t SWD_TransferSpeed = kTransfer_GPIO_normal;
 
