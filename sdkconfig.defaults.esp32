@@ -1,4 +1,9 @@
 #
+# DAP config
+#
+CONFIG_USE_SPI_SWD=y
+
+#
 # ESP32-specific
 #
 CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=16

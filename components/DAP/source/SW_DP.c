@@ -225,6 +225,7 @@ void SWD_Sequence_SPI (uint32_t info, const uint8_t *swdo, uint8_t *swdi) {
 #endif
 
 #if (DAP_SWD != 0)
+#ifdef CONFIG_USE_SPI_SWD
 // SWD Transfer I/O
 //   request: A[3:2] RnW APnDP
 //   data:    DATA[31:0]
@@ -384,6 +385,7 @@ static uint8_t SWD_Transfer_SPI (uint32_t request, uint32_t *data) {
 
   return DAP_TRANSFER_ERROR;
 }
+#endif
 
 static uint8_t IRAM_ATTR SWD_Transfer_GPIO (uint32_t request, uint32_t *data, uint8_t need_delay) {
   uint32_t ack;
@@ -517,8 +519,10 @@ static uint8_t IRAM_ATTR SWD_Transfer_GPIO (uint32_t request, uint32_t *data, ui
 //   return:  ACK[2:0]
 uint8_t  SWD_Transfer(uint32_t request, uint32_t *data) {
   switch (SWD_TransferSpeed) {
+#ifdef CONFIG_USE_SPI_SWD
     case kTransfer_SPI:
       return SWD_Transfer_SPI(request, data);
+#endif
     case kTransfer_GPIO_fast:
       return SWD_Transfer_GPIO(request, data, 0);
     case kTransfer_GPIO_normal:
