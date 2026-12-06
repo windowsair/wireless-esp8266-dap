@@ -398,8 +398,10 @@ static uint32_t DAP_SWJ_Pins(const uint8_t *request, uint8_t *response) {
   *response = 0U;
 #endif
 
+#ifdef CONFIG_USE_SPI_SWD
   if (SWD_TransferSpeed == kTransfer_SPI) // restore
     DAP_SPI_Init();
+#endif
 
   return ((6U << 16) | 1U);
 }
@@ -428,12 +430,18 @@ static uint32_t DAP_SWJ_Clock(const uint8_t *request, uint8_t *response) {
 
   // Note that the maximum IO frequency of esp8266 is less than 2MHz
 
-  // clock >= 10MHz -> use 40MHz SPI
   if (clock >= 10000000) {
     if (DAP_Data.debug_port != DAP_PORT_JTAG) {
+#ifdef CONFIG_USE_SPI_SWD
+      // clock >= 10MHz -> use 40MHz SPI
       DAP_SPI_Init();
       SWD_TransferSpeed = kTransfer_SPI;
+#else
+      DAP_SPI_Deinit();
+      SWD_TransferSpeed = kTransfer_GPIO_fast;
+#endif
     } else {
+      DAP_SPI_Deinit();
       SWD_TransferSpeed = kTransfer_GPIO_fast;
     }
     DAP_Data.fast_clock  = 1U;
