@@ -23,6 +23,8 @@ static struct {
     // {.ssid = "your ssid", .password = "your password"},
 };
 
+#define WIFI_COUNTRY_CODE   "CN"
+
 #define WIFI_LIST_SIZE (sizeof(wifi_list) / sizeof(wifi_list[0]))
 
 #define USE_MDNS       1

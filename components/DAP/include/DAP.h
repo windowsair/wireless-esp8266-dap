@@ -354,7 +354,7 @@ __STATIC_FORCEINLINE void PIN_DELAY_SLOW(int32_t delay)
       "BNEZ   %[time], l_PINDELAYSLOW%=;"
       : [time] "+r"(delay));
 }
-  #elif defined CONFIG_IDF_TARGET_ESP32C3
+  #elif defined CONFIG_IDF_TARGET_ESP32C3 || defined CONFIG_IDF_TARGET_ESP32C5
 __STATIC_FORCEINLINE void PIN_DELAY_SLOW(int32_t delay)
 {
   __asm__ volatile(
@@ -372,7 +372,7 @@ __STATIC_FORCEINLINE void PIN_DELAY_SLOW(int32_t delay)
 #define DELAY_FAST_CYCLES       0U      // Number of cycles: 0..3
 #endif
 __STATIC_FORCEINLINE void PIN_DELAY_FAST (void) {
-#if defined CONFIG_IDF_TARGET_ESP32S3
+#if defined CONFIG_IDF_TARGET_ESP32S3 || defined CONFIG_IDF_TARGET_ESP32C5
   // 10 cycle -> about 24MHz
   asm volatile("nop");
   asm volatile("nop");

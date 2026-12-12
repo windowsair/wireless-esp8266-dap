@@ -24,7 +24,7 @@
     #include "esp_private/periph_ctrl.h"
 #endif
 
-#ifdef CONFIG_IDF_TARGET_ESP32C3
+#if defined CONFIG_IDF_TARGET_ESP32C3 || defined CONFIG_IDF_TARGET_ESP32C5
 #include "hal/cpu_ll.h"
 #endif
 
@@ -40,6 +40,7 @@
     #define DAP_SPI GPSPI2
 #elif defined CONFIG_IDF_TARGET_ESP32S3
     #define DAP_SPI GPSPI2
+#elif defined CONFIG_IDF_TARGET_ESP32C5
 #else
     #error unknown hardware
 #endif
@@ -512,6 +513,24 @@ __FORCEINLINE void DAP_SPI_Deinit()
     // enable SWCLK/MOSI output
     RV_WRITE_CSR(CSR_GPIO_OEN_USER, 3);
     PIN_INPUT_ENABLE(GPIO_PIN_MUX_REG[7]);
+}
+#elif defined CONFIG_IDF_TARGET_ESP32C5
+__FORCEINLINE void DAP_SPI_Deinit()
+{
+    gpio_ll_func_sel(&GPIO, GPIO_NUM_6, PIN_FUNC_GPIO);
+    gpio_ll_func_sel(&GPIO, GPIO_NUM_7, PIN_FUNC_GPIO);
+
+    GPIO.func_out_sel_cfg[GPIO_NUM_6].out_sel = CPU_GPIO_OUT1_IDX;
+    GPIO.func_out_sel_cfg[GPIO_NUM_6].oen_sel = 0;
+
+    GPIO.func_out_sel_cfg[GPIO_NUM_7].out_sel = CPU_GPIO_OUT0_IDX;
+    GPIO.func_out_sel_cfg[GPIO_NUM_7].oen_sel = 0;
+
+    GPIO.func_in_sel_cfg[CPU_GPIO_IN0_IDX].sig_in_sel = 1;
+    GPIO.func_in_sel_cfg[CPU_GPIO_IN0_IDX].in_sel = GPIO_NUM_7;
+
+    RV_WRITE_CSR(CSR_GPIO_OEN_USER, 3);
+    gpio_ll_input_enable(&GPIO, GPIO_NUM_7);
 }
 #elif defined CONFIG_IDF_TARGET_ESP32S3
 __FORCEINLINE void DAP_SPI_Deinit()

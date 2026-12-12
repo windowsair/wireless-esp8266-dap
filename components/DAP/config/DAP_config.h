@@ -62,6 +62,7 @@
 #elif defined CONFIG_IDF_TARGET_ESP32
 #elif defined CONFIG_IDF_TARGET_ESP32C3
 #elif defined CONFIG_IDF_TARGET_ESP32S3
+#elif defined CONFIG_IDF_TARGET_ESP32C5
 #else
   #error unknown hardware
 #endif
@@ -102,6 +103,8 @@ This information includes:
   #define CPU_CLOCK 16000000
   // <<<<<<<<<<<<<<<<<<<<<<<<<<<<<160MHz
 #elif defined CONFIG_IDF_TARGET_ESP32S3
+  #define CPU_CLOCK 240000000
+#elif defined CONFIG_IDF_TARGET_ESP32C5
   #define CPU_CLOCK 240000000
 #endif
 
@@ -391,6 +394,17 @@ __STATIC_INLINE uint8_t DAP_GetProductFirmwareVersionString (char *str) {
 
   #define PIN_LED_CONNECTED _ // won't be used
   #define PIN_LED_RUNNING _ // won't be used
+#elif defined CONFIG_IDF_TARGET_ESP32C5
+  #define PIN_SWDIO _      // SPI MISO
+  #define PIN_SWDIO_MOSI 7 // SPI MOSI
+  #define PIN_SWCLK 6
+  #define PIN_TDO 8        // device TDO -> Host Data Input
+  #define PIN_TDI 9
+  #define PIN_nTRST 26      // optional
+  #define PIN_nRESET 25
+
+  #define PIN_LED_CONNECTED _ // won't be used
+  #define PIN_LED_RUNNING _ // won't be used
 #else
 #error "not a supported target"
 #endif
@@ -552,7 +566,7 @@ __STATIC_INLINE void PORT_JTAG_SETUP(void)
   GPIO_PULL_UP_ONLY_SET(PIN_nTRST);
   GPIO_PULL_UP_ONLY_SET(PIN_nRESET);
 }
-#elif defined CONFIG_IDF_TARGET_ESP32S3
+#elif defined CONFIG_IDF_TARGET_ESP32S3 || defined CONFIG_IDF_TARGET_ESP32C5
 __STATIC_INLINE void PORT_JTAG_SETUP(void)
 {
   // set TCK, TMS pin
@@ -623,7 +637,7 @@ __STATIC_INLINE void PORT_OFF(void)
 
   // gpio_set_pull_mode(PIN_nTRST, GPIO_PULLUP_ONLY);
   GPIO_PULL_UP_ONLY_SET(PIN_nRESET);
-#elif defined CONFIG_IDF_TARGET_ESP32S3
+#elif defined CONFIG_IDF_TARGET_ESP32S3 || defined CONFIG_IDF_TARGET_ESP32C5
   gpio_ll_output_enable(&GPIO, PIN_nRESET);
   gpio_ll_od_enable(&GPIO, PIN_nRESET);
   GPIO_PULL_UP_ONLY_SET(PIN_nRESET);
@@ -762,7 +776,7 @@ __STATIC_FORCEINLINE void PIN_SWDIO_OUT_ENABLE(void)
   GPIO.enable_w1ts = 0x01 << PIN_SWDIO_MOSI;
 #elif defined CONFIG_IDF_TARGET_ESP32
   GPIO.enable_w1ts = 0x01 << PIN_SWDIO_MOSI;
-#elif defined CONFIG_IDF_TARGET_ESP32C3
+#elif defined CONFIG_IDF_TARGET_ESP32C3 || defined CONFIG_IDF_TARGET_ESP32C5
   SWDIO_OUT_ENABLE();
 #elif defined CONFIG_IDF_TARGET_ESP32S3
 #endif
@@ -781,7 +795,7 @@ __STATIC_FORCEINLINE void PIN_SWDIO_OUT_DISABLE(void)
 #elif defined CONFIG_IDF_TARGET_ESP32
   // Note that the input of esp32 is not always connected.
   GPIO.enable_w1tc = 0x01 << PIN_SWDIO_MOSI;
-#elif defined CONFIG_IDF_TARGET_ESP32C3
+#elif defined CONFIG_IDF_TARGET_ESP32C3 || defined CONFIG_IDF_TARGET_ESP32C5
   SWDIO_OUT_DISABLE();
 #elif defined CONFIG_IDF_TARGET_ESP32S3
 #endif
@@ -832,7 +846,7 @@ __STATIC_FORCEINLINE uint32_t PIN_TDO_IN(void)
   return READ_PERI_REG(RTC_GPIO_IN_DATA) & 0x1;
 #elif defined CONFIG_IDF_TARGET_ESP32
   return ((GPIO.in >> PIN_TDO) & 0x1) ? 1 : 0;
-#elif defined CONFIG_IDF_TARGET_ESP32C3 || defined CONFIG_IDF_TARGET_ESP32S3
+#elif defined CONFIG_IDF_TARGET_ESP32C3 || defined CONFIG_IDF_TARGET_ESP32S3 || defined CONFIG_IDF_TARGET_ESP32C5
   return GPIO_GET_LEVEL(PIN_TDO);
 #endif
 }
@@ -893,7 +907,7 @@ __STATIC_FORCEINLINE void PIN_nRESET_OUT(uint32_t bit)
     GPIO.enable_w1tc |= (0x01 << PIN_nRESET);
 #elif defined CONFIG_IDF_TARGET_ESP32C3
     GPIO.enable_w1tc.enable_w1tc |= (0x01 << PIN_nRESET);
-#elif defined CONFIG_IDF_TARGET_ESP32S3
+#elif defined CONFIG_IDF_TARGET_ESP32S3 || defined CONFIG_IDF_TARGET_ESP32C5
     gpio_ll_output_disable(&GPIO, PIN_nRESET);
 #endif
   }
@@ -904,7 +918,7 @@ __STATIC_FORCEINLINE void PIN_nRESET_OUT(uint32_t bit)
     GPIO.enable_w1ts |= (0x01 << PIN_nRESET);
 #elif defined CONFIG_IDF_TARGET_ESP32C3
     GPIO.enable_w1ts.enable_w1ts |= (0x01 << PIN_nRESET);
-#elif defined CONFIG_IDF_TARGET_ESP32S3
+#elif defined CONFIG_IDF_TARGET_ESP32S3 || defined CONFIG_IDF_TARGET_ESP32C5
     gpio_ll_output_enable(&GPIO, PIN_nRESET);
 #endif
     GPIO_SET_LEVEL_LOW(PIN_nRESET);
@@ -1022,8 +1036,8 @@ __STATIC_INLINE void DAP_SETUP(void)
    * In actual use, it is necessary to perform signal measurements
    * on the board and select the appropriate drive strength.
    */
-#if defined (CONFIG_IDF_TARGET_ESP32S3) || defined (CONFIG_IDF_TARGET_ESP32C3)
-  // 5mA for esp32c3/esp32s3
+#if defined (CONFIG_IDF_TARGET_ESP32S3) || defined (CONFIG_IDF_TARGET_ESP32C3) || defined (CONFIG_IDF_TARGET_ESP32C5)
+  // 5mA for esp32c3/esp32s3/esp32c5
   gpio_ll_set_drive_capability(&GPIO, PIN_SWCLK, GPIO_DRIVE_CAP_0);
   gpio_ll_set_drive_capability(&GPIO, PIN_SWDIO_MOSI, GPIO_DRIVE_CAP_0);
 #endif

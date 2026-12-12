@@ -73,6 +73,11 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     #define UART_BRIDGE_RX UART_NUM_1
     #define UART_BRIDGE_TX_PIN 17
     #define UART_BRIDGE_RX_PIN 18
+#elif defined CONFIG_IDF_TARGET_ESP32C5
+    #define UART_BRIDGE_TX UART_NUM_1
+    #define UART_BRIDGE_RX UART_NUM_1
+    #define UART_BRIDGE_TX_PIN 24
+    #define UART_BRIDGE_RX_PIN 23
 #else
     #error unknown hardware
 #endif
@@ -207,7 +212,7 @@ static void uart_bridge_setup() {
     }
 
 #if defined CONFIG_IDF_TARGET_ESP32 || defined CONFIG_IDF_TARGET_ESP32C3 || \
-    defined CONFIG_IDF_TARGET_ESP32S3
+    defined CONFIG_IDF_TARGET_ESP32S3 || defined CONFIG_IDF_TARGET_ESP32C5
     uart_set_pin(UART_BRIDGE_TX, UART_BRIDGE_TX_PIN, UART_BRIDGE_RX_PIN, -1, -1);
 #endif
 

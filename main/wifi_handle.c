@@ -37,6 +37,8 @@
     #define PIN_LED_WIFI_STATUS 10
 #elif defined CONFIG_IDF_TARGET_ESP32S3
     #define PIN_LED_WIFI_STATUS 4
+#elif defined CONFIG_IDF_TARGET_ESP32C5
+    #define PIN_LED_WIFI_STATUS 15
 #else
     #error unknown hardware
 #endif
@@ -170,6 +172,9 @@ static void ssid_change() {
         .sta = {
             .ssid = "",
             .password = "",
+#if defined(CONFIG_IDF_TARGET_ESP32C5)
+            .threshold.rssi_5g_adjustment = 10,
+#endif
         },
     };
 
@@ -239,6 +244,11 @@ void wifi_init(void) {
 
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+
+#if defined(CONFIG_IDF_TARGET_ESP32C5)
+    ESP_ERROR_CHECK(esp_wifi_set_country_code(WIFI_COUNTRY_CODE, true));
+#endif
+
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
 
     // os_printf("Setting WiFi configuration SSID %s...\r\n", wifi_config.sta.ssid);
@@ -247,6 +257,9 @@ void wifi_init(void) {
     ssid_change();
     ESP_ERROR_CHECK(esp_wifi_start());
 
+#if defined(CONFIG_IDF_TARGET_ESP32C5)
+    ESP_ERROR_CHECK(esp_wifi_set_band_mode(WIFI_BAND_MODE_AUTO));
+#endif
 
     wait_for_ip();
 }

@@ -50,6 +50,14 @@
     #include "soc/spi_reg.h"
     #include "soc/gpio_periph.h"
     #include "soc/system_struct.h"
+#elif defined CONFIG_IDF_TARGET_ESP32C5
+    #include "soc/gpio_struct.h"
+    #include "hal/gpio_ll.h"
+    #include "hal/dedic_gpio_cpu_ll.h"
+    #include "soc/dport_access.h"
+    #include "soc/io_mux_reg.h"
+    #include "soc/gpio_sig_map.h"
+    #include "soc/gpio_periph.h"
 #else
     #error unknown hardware
 #endif

@@ -30,6 +30,7 @@ For Keil users, we now also support [elaphureLink](https://github.com/windowsair
     - [x] ESP8266/8285
     - [x] ESP32
     - [x] ESP32C3
+    - [x] ESP32C5
     - [x] ESP32S3
 
 2. Debug Communication Mode
@@ -196,6 +197,46 @@ There is built-in ipv4 only mDNS server. You can access the device using `dap.lo
 
 
 <details>
+<summary>ESP32C5</summary>
+
+| SWD            |        |
+|----------------|--------|
+| SWCLK          | GPIO6  |
+| SWDIO          | GPIO7  |
+| TVCC           | 3V3    |
+| GND            | GND    |
+
+
+--------------
+
+
+| JTAG               |         |
+|--------------------|---------|
+| TCK                | GPIO6   |
+| TMS                | GPIO7   |
+| TDI                | GPIO9   |
+| TDO                | GPIO8   |
+| nTRST \(optional\) | GPIO26  |
+| nRESET             | GPIO25  |
+| TVCC               | 3V3     |
+| GND                | GND     |
+
+--------------
+
+| Other              |                    |
+|--------------------|--------------------|
+| LED\_WIFI\_STATUS  | GPIO15             |
+| Tx                 | GPIO24 (UART1 TX)  |
+| Rx                 | GPIO23 (UART1 RX)  |
+
+
+> Rx and Tx is used for uart bridge, not enabled by default.
+
+
+</details>
+
+
+<details>
 <summary>ESP32S3</summary>
 
 | SWD            |        |
@@ -279,7 +320,7 @@ python ./idf.py -p /dev/ttyS5 flash
 
 
 <details>
-<summary>ESP32/ESP32C3</summary>
+<summary>ESP32/ESP32C3/ESP32C5/ESP32S3</summary>
 
 1. Get esp-idf
 
