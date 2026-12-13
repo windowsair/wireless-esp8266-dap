@@ -12,17 +12,11 @@
 
 ## Introduce
 
-Wireless debugging with ***only one ESP Chip*** !
+Wireless debugging with ***only one ESP chip***!
 
-Realized by USBIP and CMSIS-DAP protocol stack.
+> 👉 Erase and flash a 128 KiB STM32H750 BIN firmware image with an ESP32-C3:
 
-> 👉 5m range, 100kb size firmware(Hex) earse and download test:
-
-<p align="center"><img src="https://user-images.githubusercontent.com/17078589/120925694-4bca0d80-c70c-11eb-91b7-ffa54770faea.gif"/></p>
-
-----
-
-For Keil users, we now also support [elaphureLink](https://github.com/windowsair/elaphureLink). No need for usbip to start your wireless debugging!
+<p align="center"><img src="./assets/flash.webp"/></p>
 
 ## Feature
 
@@ -48,8 +42,9 @@ For Keil users, we now also support [elaphureLink](https://github.com/windowsair
     - [x] SWD protocol based on SPI acceleration (Up to 40MHz)
     - [x] Support for [elaphureLink](https://github.com/windowsair/elaphureLink), fast Keil debug without drivers
     - [x] Support for [elaphure-dap.js](https://github.com/windowsair/elaphure-dap.js), online ARM Cortex-M firmware flash
-    - [x] Support for [OpenOCD-elaphureLink](https://github.com/windowsair/openocd-elaphurelink), Get rid of USBIP!
-    - [x] Support for OpenOCD/pyOCD
+    - [x] Support for [OpenOCD-elaphureLink](https://github.com/windowsair/openocd-elaphurelink), no USBIP required
+    - [x] Support for [pyOCD-elaphureLink](https://github.com/windowsair/pyOCD-elaphurelink), no USBIP required
+    - [x] Support for Keil, OpenOCD, pyOCD, and other CMSIS-DAP-compatible tools through USBIP
     - [x] ...
 
 
@@ -352,34 +347,104 @@ idf.py -p /dev/ttyS5 flash
 
 ## Usage
 
-1. Get USBIP project
+### Common preparation
 
-- Windows: [usbip-win](https://github.com/cezanne/usbip-win) .
-- Linux: Distributed as part of the Linux kernel, but we have not yet tested on Linux platform, and the following instructions are all under Windows platform.
+1. Follow [Build And Flash](#build-and-flash) to flash the firmware, and [Link your board](#link-your-board) to connect the debugger to the target chip.
+2. Power on the debugger and connect both the debugger and your computer to the same LAN.
+3. Determine the device address. The device is available at `dap.local` through mDNS by default. If your computer cannot resolve this name, use the debugger's IP address instead.
 
-2. Start ESP chip and connect it to the device to be debugged
+Choose one of the following methods for your tool.
 
-3. Connect it with usbip:
+### elaphureLink (Keil MDK)
 
-```bash
-# HID Mode only
-# for pre-compiled version on SourceForge
-# or usbip old version
-.\usbip.exe -D -a <your-esp-device-ip-address>  1-1
+1. Download from [elaphureLink Releases](https://github.com/windowsair/elaphureLink/releases) and run `elaphureLink.Wpf.exe`.
+2. Install the Keil driver from the application's home page. See the [quick-start demonstration](https://github.com/windowsair/elaphureLink#quick-start) for the installation and connection process.
+3. Set the device address to `dap.local` or the debugger's IP address, then start the proxy.
+4. In Keil, open **Options for Target -> Debug**, select the elaphureLink debugger, and start downloading or debugging as usual.
 
-# 👉 Recommend
-# HID Mode Or WinUSB Mode
-# for usbip-win 0.3.0 kmdf ude
-.\usbip.exe attach_ude -r <your-esp-device-ip-address> -b 1-1
+### OpenOCD-elaphureLink
 
+1. Download a package for your system from [OpenOCD-elaphureLink Releases](https://github.com/windowsair/openocd-elaphurelink/releases).
+2. Start OpenOCD from the package directory. For example, to debug an STM32F4 series target:
+
+    ```bash
+    ./bin/openocd \
+        -f ./share/openocd/scripts/interface/elaphurelink.cfg \
+        -c "cmsis-dap elaphurelink addr dap.local" \
+        -f target/stm32f4x.cfg
+    ```
+
+Replace `dap.local` and `target/stm32f4x.cfg` with your actual device address and target configuration. The default address in `elaphurelink.cfg` is `dap.local`. See the [OpenOCD-elaphureLink documentation](https://github.com/windowsair/openocd-elaphurelink#getting-started) for installation and IDE integration details.
+
+Once connected, GDB debugging and flash commands work as they do in OpenOCD. For example, use the following commands in the OpenOCD command line to write a binary file (adjust the address for your target):
+
+```text
+halt
+flash write_image erase firmware.bin 0x08000000 bin
 ```
 
-If all goes well, you should see your device connected.
+### pyOCD-elaphureLink
+
+1. Install the package with pip:
+
+```bash
+python -m pip install -U pyocd-elaphurelink
+```
+
+2. Specify the device address and check the connection:
+
+```bash
+pyocd list -O "cmsis_dap.elaphurelink.addr=dap.local"
+```
+
+If mDNS is unavailable, replace `dap.local` with the debugger's IP address. Pass the same `-O` option to other `pyocd` subcommands. For example:
+
+```bash
+pyocd load -t stm32f407vg -O "cmsis_dap.elaphurelink.addr=dap.local" firmware.hex
+```
+
+See the [pyOCD-elaphureLink documentation](https://github.com/windowsair/pyOCD-elaphurelink/blob/master/docs/probe_elaphurelink.md) for more information.
+
+### elaphure-dap.js (browser-based flashing)
+
+[elaphure-dap.js](https://github.com/windowsair/elaphure-dap.js) connects to the debugger over WebSocket and flashes ARM Cortex-M targets from a browser.
+
+1. Make sure WebSocket DAP support is enabled in the firmware. If it is not enabled in your build configuration, enable it with `idf.py menuconfig` or set the following option in the configuration file:
+
+    ```c
+    CONFIG_USE_WEBSOCKET_DAP=y
+    ```
+
+Rebuild and flash the debugger firmware after changing this option.
+
+1. Open the [elaphure-dap.js online page](http://dapjs.airkyi.com/) using HTTP.
+2. Select **Remote**, enter `dap.local` or the debugger's IP address, and click Connect. The page communicates with the debugger through `ws://<debugger-address>:3240/`; enter only the host name or IP address in the address field.
+3. Once connected, select the target chip and flashing options, upload the firmware, and start flashing.
+
+The WebSocket feature works in modern browsers and does not depend on WebUSB. See [elaphure-dap.js](https://github.com/windowsair/elaphure-dap.js) for supported targets and project details.
+
+### USBIP
+
+USBIP can map the debugger as a local CMSIS-DAP USB device, just like plugging in a physical CMSIS-DAP USB debugger.
+
+1. Get the USBIP project:
+
+- Windows: [usbip-win2](https://github.com/vadimgrn/usbip-win2).
+- Linux: USBIP is distributed as part of the Linux kernel, but this project has not been tested on Linux. The following instructions apply to Windows only.
+
+2. Power on the debugger and make sure the computer can access it over the LAN.
+
+3. Attach the device through USBIP:
+
+usbip-win2 provides a GUI tool that makes it easy to connect to the device:
+
+![usbip_usage](./assets/usbip_usage.png)
+
+If everything works, you should see the device connected:
 
 ![image](https://user-images.githubusercontent.com/17078589/107849548-f903d780-6e36-11eb-846f-3eaf0c0dc089.png)
 
-
-Here, we use MDK for testing:
+Then select the CMSIS-DAP debugger in your tool. The following example uses Keil MDK:
 
 ![target](https://user-images.githubusercontent.com/17078589/73830040-eb3c6f00-483e-11ea-85ee-c40b68a836b2.png)
 
@@ -414,26 +479,23 @@ It is also affected by the surrounding radio environment, your AP situation (som
 
 ### Speed Strategy
 
-The maximum rate of esp8266 pure IO is about 2MHz.
-When you select max clock, we will take the following actions:
+GPIO implementations and default SPI SWD settings differ between platforms:
 
-- `clock < 2Mhz` : Similar to the clock speed you choose.
-- `2MHz <= clock < 10MHz` : Use the fastest pure IO speed.
-- `clock >= 10MHz` : SPI acceleration using 40MHz clock.
+| Platform | GPIO implementation | SPI SWD | Default configuration |
+|----------|---------------------|---------|-----------------------|
+| ESP8266/8285 | Regular GPIO; pure I/O toggling rate is approximately 2 MHz | Supported at 40 MHz | SPI SWD enabled |
+| ESP32 | Regular GPIO | Supported at 40 MHz | SPI SWD enabled |
+| ESP32-C3 | Dedicated GPIO | Supported at 40 MHz | SPI SWD disabled; Dedicated GPIO is used by default for better reliability |
+| ESP32-S3 | Dedicated GPIO | Supported at 40 MHz | SPI SWD disabled; Dedicated GPIO is used by default for better reliability |
+| ESP32-C5 | Dedicated GPIO | Not currently supported | Dedicated GPIO only |
 
-> Note that the most significant speed constraint of this project is still the TCP connection speed.
+The debugger selects the transfer method as follows:
 
-
-### For OpenOCD user
-
-This project was originally designed to run on Keil, but now you can also perform firmware flash on OpenOCD.
-
-```bash
-> halt
-> flash write_image [erase] [unlock] filename [offset] [type]
-```
-
-> pyOCD is now supported.
+- `clock < 2 MHz`: Use GPIO with a software delay so that the actual clock approximates the requested value.
+- `2 MHz <= clock < 10 MHz`: Use fast GPIO without an additional software delay.
+- `clock >= 10 MHz`:
+  - For SWD, switch to a fixed 40 MHz SPI clock if `CONFIG_USE_SPI_SWD` is enabled.
+  - For JTAG, or when SPI SWD is disabled or unsupported on the current platform, continue using fast GPIO.
 
 ### System OTA
 
@@ -496,14 +558,6 @@ For example, sending the ASCII text `115200` will switch the baud rate to 115200
 
 For performance reasons, this feature is not enabled by default. You can modify [wifi_configuration.h](main/wifi_configuration.h) to turn it on.
 
-
-### elaphure-dap.js
-
-For the ESP8266, this feature is turned off by default. You can turn it on in menuconfig:
-
-```
-CONFIG_USE_WEBSOCKET_DAP=y
-```
 
 ----
 
