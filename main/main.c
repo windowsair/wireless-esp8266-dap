@@ -112,7 +112,7 @@ void app_main() {
 #endif
 
 
-#if (USE_OTA == 1)
+#ifdef CONFIG_USE_OTA
     co_handle_t handle;
     co_config_t config = {
         .thread_name = "corsacOTA",

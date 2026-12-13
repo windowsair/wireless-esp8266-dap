@@ -4,6 +4,8 @@
 # wireless dap config
 #
 CONFIG_USE_WEBSOCKET_DAP=y
+# CONFIG_USE_OTA is not set
+# CONFIG_CORSACOTA_ENABLE is not set
 # end of wireless dap config
 
 

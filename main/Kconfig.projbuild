@@ -3,4 +3,11 @@ menu "wireless dap config"
         bool "Enable the websocket dap feature"
     config USE_SPI_SWD
         bool "Enable the SPI SWD feature"
+    config USE_OTA
+        bool "Enable the OTA feature"
+        default n
+        depends on !PARTITION_TABLE_SINGLE_APP && !PARTITION_TABLE_SINGLE_APP_LARGE
+        select CORSACOTA_ENABLE
+        help
+            Enable the corsacOTA server.
 endmenu

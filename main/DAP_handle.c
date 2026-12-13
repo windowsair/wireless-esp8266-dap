@@ -33,7 +33,7 @@
 #include "lwip/sys.h"
 #include <lwip/netdb.h>
 
-#if ((USE_MDNS == 1) || (USE_OTA == 1))
+#if ((USE_MDNS == 1) || defined(CONFIG_USE_OTA))
     #define DAP_BUFFER_NUM 10
 #else
     #define DAP_BUFFER_NUM 20
